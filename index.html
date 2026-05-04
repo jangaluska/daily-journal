@@ -451,6 +451,45 @@ function showToast(msg) {
   setTimeout(()=>t.classList.remove('show'), 3000);
 }
 
+// PASSWORD LOCK
+const CORRECT_PASSWORD = '8787';
+
+function checkPassword() {
+  const stored = sessionStorage.getItem('journal_unlocked');
+  if (stored === 'yes') return;
+  document.body.innerHTML = `
+    <div style="min-height:100vh;background:#f9f5ef;display:flex;align-items:center;justify-content:center;font-family:'Mulish',sans-serif;">
+      <div style="background:#fff;border-radius:20px;padding:40px 32px;box-shadow:0 4px 24px rgba(107,76,59,0.12);text-align:center;max-width:320px;width:90%;">
+        <div style="font-size:2.5em;margin-bottom:12px">✝</div>
+        <h1 style="font-size:1.3em;font-weight:700;color:#6b4c3b;margin-bottom:6px">Daily Journal of Grace</h1>
+        <p style="font-family:'Roboto',sans-serif;font-size:0.82em;color:#9e8878;margin-bottom:24px">This journal is private. Please enter your password.</p>
+        <input id="pw-input" type="password" placeholder="Enter password"
+          style="width:100%;padding:12px 16px;border:1.5px solid #e8ddd0;border-radius:10px;font-family:'Mulish',sans-serif;font-size:1em;color:#3a3028;background:#faf7f3;outline:none;margin-bottom:12px;text-align:center;letter-spacing:4px;"
+          onkeydown="if(event.key==='Enter')unlockJournal()">
+        <div id="pw-error" style="color:#e05c5c;font-size:0.8em;min-height:18px;margin-bottom:8px;font-family:'Roboto',sans-serif;"></div>
+        <button onclick="unlockJournal()"
+          style="width:100%;padding:13px;background:linear-gradient(135deg,#6b4c3b,#a0714f);color:#fdf6ec;font-family:'Mulish',sans-serif;font-size:1em;font-weight:700;border:none;border-radius:12px;cursor:pointer;letter-spacing:1px;">
+          🔓 Open Journal
+        </button>
+      </div>
+    </div>`;
+  document.getElementById('pw-input').focus();
+}
+
+function unlockJournal() {
+  const val = document.getElementById('pw-input').value;
+  if (val === CORRECT_PASSWORD) {
+    sessionStorage.setItem('journal_unlocked', 'yes');
+    location.reload();
+  } else {
+    document.getElementById('pw-error').textContent = 'Incorrect password. Please try again.';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+}
+
+checkPassword();
+
 // INIT
 buildTriple('morning-gratitude','mg',['First blessing...','Second blessing...','Third blessing...']);
 buildTriple('morning-prayers','mp',['First good thing...','Second good thing...','Third good thing...']);
