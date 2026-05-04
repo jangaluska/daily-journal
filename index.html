@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daily Journal">
+<title>The Daily Journal of Grace</title>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@300;400;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f9f5ef; color: #3a3028; font-family: 'Mulish', sans-serif; min-height: 100vh; }
+  header { background: linear-gradient(135deg, #6b4c3b, #a0714f); color: #fdf6ec; text-align: center; padding: 28px 20px 20px; box-shadow: 0 2px 12px rgba(107,76,59,0.18); }
+  header h1 { font-size: 1.9em; font-weight: 700; letter-spacing: 1px; }
+  header p { font-family: 'Roboto', sans-serif; font-size: 0.85em; font-weight: 300; opacity: 0.85; margin-top: 4px; }
+  .nav { display: flex; justify-content: center; gap: 10px; padding: 14px 20px; background: #fdf6ec; border-bottom: 1px solid #e8ddd0; flex-wrap: wrap; }
+  .nav button { font-family: 'Mulish', sans-serif; font-size: 0.82em; font-weight: 600; padding: 7px 16px; border: 1.5px solid #a0714f; border-radius: 20px; background: transparent; color: #a0714f; cursor: pointer; transition: all 0.2s; }
+  .nav button:hover, .nav button.active { background: #a0714f; color: #fdf6ec; }
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 60px; }
+  .date-header { text-align: center; margin-bottom: 22px; }
+  .date-label { font-family: 'Roboto', sans-serif; font-size: 0.78em; font-weight: 300; color: #9e8878; text-transform: uppercase; letter-spacing: 2px; }
+  .date-value { font-size: 1.5em; font-weight: 700; color: #6b4c3b; margin-top: 2px; }
+  .date-nav { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 8px; }
+  .date-nav button { background: none; border: none; font-size: 1.2em; color: #a0714f; cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: background 0.2s; }
+  .date-nav button:hover { background: #e8ddd0; }
+  .scripture-card { background: linear-gradient(135deg, #6b4c3b, #8b5e45); color: #fdf6ec; border-radius: 14px; padding: 22px 24px; margin-bottom: 24px; }
+  .scripture-card .tag { font-family: 'Roboto', sans-serif; font-size: 0.7em; letter-spacing: 2px; text-transform: uppercase; opacity: 0.7; margin-bottom: 10px; }
+  .scripture-card .verse { font-size: 1.05em; font-weight: 300; line-height: 1.7; font-style: italic; }
+  .scripture-card .ref { font-family: 'Roboto', sans-serif; font-size: 0.82em; margin-top: 10px; opacity: 0.85; text-align: right; }
+  .section { background: #fff; border-radius: 14px; padding: 22px 22px 18px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(107,76,59,0.07); }
+  .section-title { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .section-title h2 { font-size: 1em; font-weight: 700; color: #6b4c3b; text-transform: uppercase; letter-spacing: 1px; }
+  .morning-section { border-top: 3px solid #f4c97e; }
+  .evening-section { border-top: 3px solid #7eaee0; }
+  .growth-section { border-top: 3px solid #7ec99e; }
+  .q-block { margin-bottom: 18px; }
+  .q-label { font-family: 'Roboto', sans-serif; font-size: 0.82em; color: #9e8878; margin-bottom: 8px; line-height: 1.5; }
+  .input-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 7px; }
+  .num { font-family: 'Roboto', sans-serif; font-size: 0.75em; color: #c4a882; margin-top: 10px; min-width: 16px; font-weight: 500; }
+  textarea { flex: 1; font-family: 'Mulish', sans-serif; font-size: 0.82em; color: #3a3028; background: #faf7f3; border: 1.5px solid #e8ddd0; border-radius: 8px; padding: 9px 12px; resize: none; line-height: 1.55; transition: border-color 0.2s, box-shadow 0.2s; min-height: 40px; }
+  textarea:focus { outline: none; border-color: #a0714f; box-shadow: 0 0 0 3px rgba(160,113,79,0.1); }
+  textarea::placeholder { color: #c9b9a8; font-weight: 300; }
+  .mic-btn { background: none; border: 1.5px solid #e8ddd0; border-radius: 8px; padding: 8px; cursor: pointer; color: #a0714f; font-size: 1.05em; transition: all 0.2s; flex-shrink: 0; }
+  .mic-btn:hover { background: #fdf6ec; border-color: #a0714f; }
+  .mic-btn.recording { background: #fee; border-color: #e05c5c; color: #e05c5c; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .self-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .self-card { background: #faf7f3; border-radius: 10px; padding: 12px; border: 1.5px solid #e8ddd0; }
+  .self-label { font-family: 'Roboto', sans-serif; font-size: 0.72em; color: #9e8878; margin-bottom: 6px; }
+  .save-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #6b4c3b, #a0714f); color: #fdf6ec; font-family: 'Mulish', sans-serif; font-size: 1em; font-weight: 700; border: none; border-radius: 12px; cursor: pointer; letter-spacing: 1px; margin-top: 8px; transition: opacity 0.2s, transform 0.1s; }
+  .save-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+  .autosave-indicator { font-family: 'Roboto', sans-serif; font-size: 0.72em; color: #b4a090; text-align: right; margin-bottom: 6px; min-height: 16px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: #6b4c3b; color: #fdf6ec; font-family: 'Mulish', sans-serif; font-size: 0.88em; font-weight: 600; padding: 12px 24px; border-radius: 24px; box-shadow: 0 4px 16px rgba(107,76,59,0.25); transition: transform 0.35s ease; z-index: 999; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .entries-list { display: flex; flex-direction: column; gap: 12px; }
+  .entry-card { background: #fff; border-radius: 12px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(107,76,59,0.07); cursor: pointer; border-left: 4px solid #a0714f; transition: transform 0.15s, box-shadow 0.15s; }
+  .entry-card:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(107,76,59,0.12); }
+  .e-date { font-weight: 700; color: #6b4c3b; font-size: 0.95em; }
+  .e-preview { font-family: 'Roboto', sans-serif; font-size: 0.8em; color: #9e8878; margin-top: 4px; font-style: italic; }
+  .empty-state { text-align: center; color: #c4a882; font-family: 'Roboto', sans-serif; font-size: 0.88em; padding: 40px 20px; }
+  .recap-card { background: #fff; border-radius: 14px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(107,76,59,0.07); }
+  .recap-card h3 { font-size: 0.95em; font-weight: 700; color: #6b4c3b; margin-bottom: 12px; border-bottom: 1px solid #e8ddd0; padding-bottom: 8px; }
+  .recap-item { font-family: 'Roboto', sans-serif; font-size: 0.82em; color: #5a4a40; padding: 5px 0; border-bottom: 1px dashed #f0e8e0; line-height: 1.5; }
+  .recap-item:last-child { border-bottom: none; }
+  @media (max-width: 500px) { .self-row { grid-template-columns: 1fr; } header h1 { font-size: 1.5em; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✝ The Daily Journal of Grace</h1>
+  <p>5 minutes in the morning · 5 minutes in the evening</p>
+</header>
+
+<div class="nav">
+  <button class="active" id="btn-today" onclick="showView('today')">Today</button>
+  <button id="btn-entries" onclick="showView('entries')">Past Entries</button>
+  <button id="btn-recap" onclick="showView('recap')">4-Week Recap</button>
+</div>
+
+<div class="container">
+
+  <!-- TODAY VIEW -->
+  <div id="view-today">
+    <div class="date-header">
+      <div class="date-label">Daily Journal</div>
+      <div class="date-value" id="display-date"></div>
+      <div class="date-nav">
+        <button onclick="changeDay(-1)">◀</button>
+        <button onclick="goToday()" style="font-size:0.75em;font-family:'Mulish',sans-serif;font-weight:600;color:#a0714f;">TODAY</button>
+        <button onclick="changeDay(1)">▶</button>
+      </div>
+    </div>
+
+    <div class="autosave-indicator" id="autosave-indicator"></div>
+
+    <div class="scripture-card">
+      <div class="tag">📖 Today's Scripture</div>
+      <div class="verse" id="verse-text"></div>
+      <div class="ref" id="verse-ref"></div>
+    </div>
+
+    <!-- MORNING -->
+    <div class="section morning-section">
+      <div class="section-title"><span style="font-size:1.3em">🌅</span><h2>Morning — Start with God</h2></div>
+      <div class="q-block">
+        <div class="q-label">What are the 3 things I can thank God for this morning?</div>
+        <div id="morning-gratitude"></div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Knowing my schedule today — how can I intentionally show up more like Jesus? How can I embody love, joy, generosity, and acceptance towards others today?</div>
+        <div class="input-row">
+          <textarea id="m-intention" rows="2" placeholder="Write your intention for today..."></textarea>
+          <button class="mic-btn" onclick="startVoice('m-intention',this)">🎤</button>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">What are 3 good things I can do today?</div>
+        <div id="morning-prayers"></div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Self-reflection</div>
+        <div class="self-row">
+          <div class="self-card">
+            <div class="self-label">✅ One thing I like about myself and want to keep growing in</div>
+            <div class="input-row" style="margin-bottom:0">
+              <textarea id="m-like" rows="2" placeholder="I am proud of..."></textarea>
+              <button class="mic-btn" onclick="startVoice('m-like',this)">🎤</button>
+            </div>
+          </div>
+          <div class="self-card">
+            <div class="self-label">🚫 One thing I don't like and should stop doing</div>
+            <div class="input-row" style="margin-bottom:0">
+              <textarea id="m-stop" rows="2" placeholder="I want to stop..."></textarea>
+              <button class="mic-btn" onclick="startVoice('m-stop',this)">🎤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EVENING -->
+    <div class="section evening-section">
+      <div class="section-title"><span style="font-size:1.3em">🌙</span><h2>Evening — End with God</h2></div>
+      <div class="q-block">
+        <div class="q-label">In what ways did I see God's love today? What happened that I can be thankful for?</div>
+        <div id="evening-grace"></div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Which good things did I do today?</div>
+        <div id="evening-love"></div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Where did I fall short of being the best version of myself today? How can I ask God for help and strength?</div>
+        <div class="input-row">
+          <textarea id="e-growth" rows="3" placeholder="Reflect honestly and with grace..."></textarea>
+          <button class="mic-btn" onclick="startVoice('e-growth',this)">🎤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1% BETTER -->
+    <div class="section growth-section">
+      <div class="section-title"><span style="font-size:1.3em">📈</span><h2>1% Better Today</h2></div>
+      <div class="q-block">
+        <div class="q-label">What is the one thing I did today that has made me 1% better human being than yesterday?</div>
+        <div class="input-row">
+          <textarea id="one-percent" rows="2" placeholder="Today I grew by..."></textarea>
+          <button class="mic-btn" onclick="startVoice('one-percent',this)">🎤</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="save-btn" onclick="saveEntry()">💾 Save Today's Entry</button>
+  </div>
+
+  <!-- PAST ENTRIES -->
+  <div id="view-entries" style="display:none">
+    <div class="date-header">
+      <div class="date-label">All Entries</div>
+      <div class="date-value">Your Journey with God</div>
+    </div>
+    <div id="entries-list" class="entries-list"></div>
+  </div>
+
+  <!-- 4-WEEK RECAP -->
+  <div id="view-recap" style="display:none">
+    <div class="date-header">
+      <div class="date-label">4-Week Reflection</div>
+      <div class="date-value">Monthly Recap</div>
+    </div>
+    <div id="recap-content"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const VERSES = [
+  {text:"I can do all things through Christ who strengthens me.",ref:"Philippians 4:13"},
+  {text:"The Lord is my shepherd; I shall not want.",ref:"Psalm 23:1"},
+  {text:"Trust in the Lord with all your heart and lean not on your own understanding.",ref:"Proverbs 3:5"},
+  {text:"For I know the plans I have for you, declares the Lord — plans to prosper you and not to harm you, plans to give you hope and a future.",ref:"Jeremiah 29:11"},
+  {text:"Be still and know that I am God.",ref:"Psalm 46:10"},
+  {text:"The Lord your God is with you, the Mighty Warrior who saves.",ref:"Zephaniah 3:17"},
+  {text:"Love is patient, love is kind. It does not envy, it does not boast, it is not proud.",ref:"1 Corinthians 13:4"},
+  {text:"Come to me, all you who are weary and burdened, and I will give you rest.",ref:"Matthew 11:28"},
+  {text:"Your word is a lamp for my feet, a light on my path.",ref:"Psalm 119:105"},
+  {text:"For God so loved the world that he gave his one and only Son.",ref:"John 3:16"},
+  {text:"But seek first his kingdom and his righteousness, and all these things will be given to you as well.",ref:"Matthew 6:33"},
+  {text:"Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God.",ref:"Philippians 4:6"},
+  {text:"The fruit of the Spirit is love, joy, peace, forbearance, kindness, goodness, faithfulness, gentleness and self-control.",ref:"Galatians 5:22-23"},
+  {text:"Cast all your anxiety on him because he cares for you.",ref:"1 Peter 5:7"},
+  {text:"We know that in all things God works for the good of those who love him.",ref:"Romans 8:28"},
+  {text:"I am the way, and the truth, and the life.",ref:"John 14:6"},
+  {text:"He gives strength to the weary and increases the power of the weak.",ref:"Isaiah 40:29"},
+  {text:"Even though I walk through the darkest valley, I will fear no evil, for you are with me.",ref:"Psalm 23:4"},
+  {text:"This is the day the Lord has made; let us rejoice and be glad in it.",ref:"Psalm 118:24"},
+  {text:"Delight yourself in the Lord, and he will give you the desires of your heart.",ref:"Psalm 37:4"},
+  {text:"I have been crucified with Christ and I no longer live, but Christ lives in me.",ref:"Galatians 2:20"},
+  {text:"Blessed are the pure in heart, for they will see God.",ref:"Matthew 5:8"},
+  {text:"The Lord is close to the brokenhearted and saves those who are crushed in spirit.",ref:"Psalm 34:18"},
+  {text:"I praise you because I am fearfully and wonderfully made.",ref:"Psalm 139:14"},
+  {text:"Let your light shine before others, that they may see your good deeds and glorify your Father in heaven.",ref:"Matthew 5:16"},
+  {text:"God is our refuge and strength, an ever-present help in trouble.",ref:"Psalm 46:1"},
+  {text:"Whatever you do, work at it with all your heart, as working for the Lord.",ref:"Colossians 3:23"},
+  {text:"For where two or three gather in my name, there am I with them.",ref:"Matthew 18:20"}
+];
+
+const FIELDS = ['m-intention','m-like','m-stop','e-growth','one-percent',
+                 'mg-0','mg-1','mg-2','mp-0','mp-1','mp-2',
+                 'eg-0','eg-1','eg-2','el-0','el-1','el-2'];
+
+let currentDate = getTodayKey();
+let autosaveTimer = null;
+let recognition = null;
+
+function getTodayKey() {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+}
+
+function formatDisplay(key) {
+  const [y,m,d] = key.split('-');
+  return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+function verseForDate(key) {
+  let h = 0;
+  for (let c of key) h = (h*31 + c.charCodeAt(0)) % VERSES.length;
+  return VERSES[h];
+}
+
+function draftKey(date, field) { return `draft_${date}_${field}`; }
+function entryKey(date) { return `grace_${date}`; }
+
+function getEntry(date) {
+  try { return JSON.parse(localStorage.getItem(entryKey(date))); } catch { return null; }
+}
+
+function saveDraft() {
+  FIELDS.forEach(f => {
+    const el = document.getElementById(f);
+    if (el) localStorage.setItem(draftKey(currentDate, f), el.value);
+  });
+  const ind = document.getElementById('autosave-indicator');
+  if (ind) {
+    ind.textContent = '✓ Draft saved automatically';
+    clearTimeout(ind._t);
+    ind._t = setTimeout(() => ind.textContent = '', 2500);
+  }
+}
+
+function loadDate(key) {
+  document.getElementById('display-date').textContent = formatDisplay(key);
+  const v = verseForDate(key);
+  document.getElementById('verse-text').textContent = v.text;
+  document.getElementById('verse-ref').textContent = '— ' + v.ref;
+  const saved = getEntry(key) || {};
+  FIELDS.forEach(f => {
+    const el = document.getElementById(f);
+    if (!el) return;
+    const draft = localStorage.getItem(draftKey(key, f));
+    el.value = draft !== null ? draft : (saved[f] || '');
+  });
+}
+
+function attachAutosave() {
+  FIELDS.forEach(f => {
+    const el = document.getElementById(f);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(saveDraft, 600);
+    });
+  });
+}
+
+function saveEntry() {
+  const data = { date: currentDate };
+  FIELDS.forEach(f => { const el = document.getElementById(f); if (el) data[f] = el.value; });
+  const v = verseForDate(currentDate);
+  data.verse = v.text; data.verseRef = v.ref;
+  localStorage.setItem(entryKey(currentDate), JSON.stringify(data));
+  FIELDS.forEach(f => localStorage.removeItem(draftKey(currentDate, f)));
+  showToast('✨ Entry saved. God sees your faithfulness.');
+}
+
+function changeDay(delta) {
+  const [y,m,d] = currentDate.split('-').map(Number);
+  const dt = new Date(y,m-1,d);
+  dt.setDate(dt.getDate() + delta);
+  currentDate = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+  loadDate(currentDate);
+}
+
+function goToday() { currentDate = getTodayKey(); loadDate(currentDate); }
+
+function showView(v) {
+  ['today','entries','recap'].forEach(x => {
+    document.getElementById('view-'+x).style.display = x===v ? 'block' : 'none';
+    document.getElementById('btn-'+x).classList.toggle('active', x===v);
+  });
+  if (v==='entries') renderEntries();
+  if (v==='recap') renderRecap();
+}
+
+function buildTriple(containerId, prefix, placeholders) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  placeholders.forEach((ph,i) => {
+    const row = document.createElement('div');
+    row.className = 'input-row';
+    row.innerHTML = `<span class="num">${i+1}.</span><textarea id="${prefix}-${i}" rows="1" placeholder="${ph}"></textarea><button class="mic-btn" onclick="startVoice('${prefix}-${i}',this)">🎤</button>`;
+    c.appendChild(row);
+  });
+}
+
+function renderEntries() {
+  const list = document.getElementById('entries-list');
+  const keys = Object.keys(localStorage).filter(k=>k.startsWith('grace_')).map(k=>k.replace('grace_','')).sort().reverse();
+  if (!keys.length) { list.innerHTML='<div class="empty-state">No entries yet. Begin your journey today. 🙏</div>'; return; }
+  list.innerHTML = keys.map(k => {
+    const e = getEntry(k)||{};
+    const preview = (e['mg-0']||e['m-intention']||'...').substring(0,80);
+    return `<div class="entry-card" onclick="openEntry('${k}')"><div class="e-date">${formatDisplay(k)}</div><div class="e-preview">${preview}…</div></div>`;
+  }).join('');
+}
+
+function openEntry(key) { currentDate=key; loadDate(key); showView('today'); }
+
+function renderRecap() {
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-28);
+  const keys = Object.keys(localStorage)
+    .filter(k => k.startsWith('grace_') && new Date(k.replace('grace_','')) >= cutoff)
+    .map(k=>k.replace('grace_','')).sort();
+  const rc = document.getElementById('recap-content');
+  if (!keys.length) { rc.innerHTML='<div class="empty-state">No entries in the past 4 weeks yet. Keep journaling! 🌱</div>'; return; }
+
+  let gratitudes=[],prayers=[],graces=[],loves=[],growth=[],onePercent=[],likes=[],stops=[],intentions=[];
+  keys.forEach(k => {
+    const e = getEntry(k)||{};
+    [0,1,2].forEach(i => {
+      if(e[`mg-${i}`]) gratitudes.push(e[`mg-${i}`]);
+      if(e[`mp-${i}`]) prayers.push(e[`mp-${i}`]);
+      if(e[`eg-${i}`]) graces.push(e[`eg-${i}`]);
+      if(e[`el-${i}`]) loves.push(e[`el-${i}`]);
+    });
+    if(e['e-growth']) growth.push(e['e-growth']);
+    if(e['one-percent']) onePercent.push(e['one-percent']);
+    if(e['m-like']) likes.push(e['m-like']);
+    if(e['m-stop']) stops.push(e['m-stop']);
+    if(e['m-intention']) intentions.push(e['m-intention']);
+  });
+
+  rc.innerHTML = `
+    <div class="recap-card" style="background:linear-gradient(135deg,#6b4c3b,#a0714f);color:#fdf6ec;text-align:center;padding:20px;">
+      <div style="font-size:1.1em;font-weight:700">🙏 ${keys.length} days journaled in the past 4 weeks</div>
+      <div style="font-family:'Roboto',sans-serif;font-size:0.82em;opacity:0.8;margin-top:6px">Your faithfulness is seen by God</div>
+    </div>
+    <div class="recap-card">
+      <h3>🪞 High-Level Life Reflection</h3>
+      <div id="ai-recap-content" style="font-family:'Roboto',sans-serif;font-size:0.85em;color:#5a4a40;line-height:1.75;">
+        <div style="color:#b4a090;font-style:italic;">Reflecting on your journey with God...</div>
+      </div>
+    </div>
+    <div class="recap-card">
+      <h3>📈 Your 1% Growth Log</h3>
+      ${onePercent.length
+        ? onePercent.map(t=>`<div class="recap-item">${t}</div>`).join('')
+        : '<div style="color:#c4a882;font-size:0.82em;font-style:italic;">Keep adding your daily 1% — it will show here.</div>'}
+    </div>`;
+
+  generateAIRecap({days:keys.length,gratitudes,prayers,graces,loves,growth,onePercent,likes,stops,intentions});
+}
+
+async function generateAIRecap(d) {
+  const el = document.getElementById('ai-recap-content');
+  try {
+    const prompt = `You are a warm, wise, faith-filled spiritual companion. The user has been keeping a daily Christian journal for ${d.days} days. Here is a summary:
+GRATITUDE: ${d.gratitudes.join(' | ')}
+GOOD THINGS TO DO: ${d.prayers.join(' | ')}
+GOD'S LOVE WITNESSED: ${d.graces.join(' | ')}
+GOOD THINGS DONE: ${d.loves.join(' | ')}
+GROWTH REFLECTIONS: ${d.growth.join(' | ')}
+1% BETTER: ${d.onePercent.join(' | ')}
+LIKES ABOUT SELF: ${d.likes.join(' | ')}
+WANTS TO STOP: ${d.stops.join(' | ')}
+INTENTIONS: ${d.intentions.join(' | ')}
+
+Write a heartfelt 4-week reflection: 1) What is going well 2) What is holding you back 3) Who you are becoming 4) One prayer and one challenge for the next 4 weeks. Personal, warm, spiritually grounded, ~300 words, no bullet points, speak directly to the person using "you".`;
+
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompt}]})
+    });
+    const json = await res.json();
+    const text = json.content?.map(b=>b.text||'').join('')||'Could not generate recap.';
+    el.innerHTML = text
+      .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+      .replace(/\n\n/g,'</p><p style="margin-top:12px">')
+      .replace(/^/,'<p>').replace(/$/,'</p>');
+  } catch {
+    el.innerHTML = '<span style="color:#c4a882;">Recap could not be generated. Check your connection and try again.</span>';
+  }
+}
+
+function startVoice(fieldId, btn) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast('Voice input not supported in this browser.'); return; }
+  if (recognition) { recognition.stop(); return; }
+  recognition = new SR(); recognition.lang='en-US'; recognition.continuous=false; recognition.interimResults=false;
+  btn.classList.add('recording'); btn.textContent='⏹';
+  recognition.onresult = e => {
+    const t = e.results[0][0].transcript;
+    const f = document.getElementById(fieldId);
+    f.value = (f.value ? f.value+' ' : '') + t;
+    saveDraft();
+  };
+  recognition.onend = () => { btn.classList.remove('recording'); btn.textContent='🎤'; recognition=null; };
+  recognition.onerror = () => { btn.classList.remove('recording'); btn.textContent='🎤'; recognition=null; };
+  recognition.start();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// INIT
+buildTriple('morning-gratitude','mg',['First blessing...','Second blessing...','Third blessing...']);
+buildTriple('morning-prayers','mp',['First good thing...','Second good thing...','Third good thing...']);
+buildTriple('evening-grace','eg',['First moment of grace...','Second moment of grace...','Third moment of grace...']);
+buildTriple('evening-love','el',['First good thing I did...','Second good thing I did...','Third good thing I did...']);
+loadDate(currentDate);
+attachAutosave();
+</script>
+</body>
+</html>
